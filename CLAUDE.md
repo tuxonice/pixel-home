@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## About
 
-Pixel Home is a Laravel 12 (PHP 8.4+) web app that acts as a data-collection and dashboard UI for Shelly
+Pixel Home is a Laravel 13 (PHP 8.4+) web app that acts as a data-collection and dashboard UI for Shelly
 IoT devices (smart plugs/sensors). Devices push sensor readings over HTTP; the app stores them and renders
 graphs/dashboards. It is a work in progress, single-maintainer project.
 

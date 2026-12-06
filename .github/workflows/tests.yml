@@ -15,6 +15,8 @@ jobs:
         php-version: '8.4'
     - name: Install Dependencies
       run: composer install -q --no-ansi --no-interaction --no-scripts --no-suggest --no-progress --prefer-dist
+    - name: Audit Dependencies
+      run: composer audit --locked --no-interaction
     - name: Generate key
       run: php artisan key:generate
     - name: Directory Permissions
