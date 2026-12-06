@@ -25,8 +25,9 @@ fi
 
 composer install --no-dev
 
-rm .dockerignore .editorconfig .env.example .gitattributes .gitignore .styleci.yml docker-compose.yml phpunit.xml renovate.json server.php README.md
-rm -rf tests .github .git storage tools docker
+rm .dockerignore .editorconfig .env.example .gitattributes .gitignore .styleci.yml docker-compose.yml phpunit.xml
+rm renovate.json server.php README.md CLAUDE.md Makefile
+rm -rf tests .github .git storage tools docker docs
 
 ln -s $MAIN_PATH/shared/.env .env
 ln -s $MAIN_PATH/shared/storage storage
