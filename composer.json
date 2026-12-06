@@ -1,17 +1,20 @@
 {
-    "name": "laravel/laravel",
+    "name": "tuxonice/pixel-home",
     "type": "project",
-    "description": "The Laravel Framework.",
+    "description": "Data-collection and dashboard web app for Shelly IoT devices.",
     "keywords": [
-        "framework",
-        "laravel"
+        "laravel",
+        "shelly",
+        "iot",
+        "dashboard"
     ],
     "license": "MIT",
     "require": {
         "php": "^8.4",
         "guzzlehttp/guzzle": "7.15.2",
-        "laravel/framework": "12.74.0",
-        "laravel/tinker": "3.0.2"
+        "laravel/framework": "13.45.0",
+        "laravel/tinker": "3.0.2",
+        "spatie/laravel-ignition": "2.13.0"
     },
     "require-dev": {
         "fakerphp/faker": "1.24.1",
@@ -20,8 +23,7 @@
         "laravel/sail": "1.63.0",
         "mockery/mockery": "1.6.12",
         "nunomaduro/collision": "8.9.4",
-        "phpunit/phpunit": "11.5.56",
-        "spatie/laravel-ignition": "2.12.0"
+        "phpunit/phpunit": "11.5.56"
     },
     "config": {
         "optimize-autoloader": true,
