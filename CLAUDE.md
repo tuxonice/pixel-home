@@ -85,6 +85,9 @@ Everything else lives behind the `auth` middleware group in `routes/web.php`:
 - `PointController::index` (`/data-points/list`) — paginated table view of raw points with device/sensor
   filters.
 - Auth scaffolding under `app/Http/Controllers/Auth` is Laravel Breeze-generated (controllers + `routes/auth.php`).
+  Registration is off by default: the `registration.enabled` middleware (`EnsureRegistrationIsEnabled`) returns
+  404 on `/register` and on the password-reset routes unless `REGISTRATION_ENABLED=true` (`auth.registration_enabled`).
+  `phpunit.xml` pins it to `false`; tests that need it on set the config explicitly.
 
 ### Frontend
 Server-rendered Blade views (`resources/views`) styled with a vendored **AdminLTE** build (assets checked
