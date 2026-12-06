@@ -42,4 +42,29 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
     }
+
+    public function test_forgot_password_screen_can_be_rendered()
+    {
+        $this->get('/forgot-password')
+            ->assertOk()
+            ->assertSee('Here you can easily retrieve a new password');
+    }
+
+    public function test_forgot_password_screen_shows_the_session_status()
+    {
+        $this->withSession(['status' => 'We have emailed your password reset link!'])
+            ->get('/forgot-password')
+            ->assertOk()
+            ->assertSee('We have emailed your password reset link!');
+    }
+
+    public function test_reset_link_can_be_requested()
+    {
+        config(['mail.from.address' => 'noreply@example.com']);
+
+        $user = User::factory()->create();
+
+        $this->post('/forgot-password', ['email' => $user->email])
+            ->assertSessionHas('status');
+    }
 }
