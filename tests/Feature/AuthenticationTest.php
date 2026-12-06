@@ -45,6 +45,8 @@ class AuthenticationTest extends TestCase
 
     public function test_forgot_password_screen_can_be_rendered()
     {
+        config(['auth.registration_enabled' => true]);
+
         $this->get('/forgot-password')
             ->assertOk()
             ->assertSee('Here you can easily retrieve a new password');
@@ -52,6 +54,8 @@ class AuthenticationTest extends TestCase
 
     public function test_forgot_password_screen_shows_the_session_status()
     {
+        config(['auth.registration_enabled' => true]);
+
         $this->withSession(['status' => 'We have emailed your password reset link!'])
             ->get('/forgot-password')
             ->assertOk()
@@ -60,7 +64,10 @@ class AuthenticationTest extends TestCase
 
     public function test_reset_link_can_be_requested()
     {
-        config(['mail.from.address' => 'noreply@example.com']);
+        config([
+            'auth.registration_enabled' => true,
+            'mail.from.address' => 'noreply@example.com',
+        ]);
 
         $user = User::factory()->create();
 

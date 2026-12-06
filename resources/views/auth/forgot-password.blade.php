@@ -39,9 +39,11 @@
       <p class="mt-3 mb-1">
         <a href="{{ route('login') }}">Login</a>
       </p>
+      @if(config('auth.registration_enabled'))
       <p class="mb-0">
         <a href="{{ route('register') }}" class="text-center">Register a new membership</a>
       </p>
+      @endif
     </div>
     <!-- /.login-card-body -->
   </div>
