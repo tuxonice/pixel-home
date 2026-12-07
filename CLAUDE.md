@@ -67,10 +67,13 @@ Four Eloquent models capture the whole domain (`app/Models`):
   When attaching a sensor to a device, be aware the pivot row may need `chart_type` considered too.
 
 ### Ingestion flow (unauthenticated)
-`GET /point/push/{code}/{deviceId}/{sensorId}?value=X` (`PointController::push`, route named `point.push`)
-is the only unauthenticated write path — this is the endpoint Shelly devices/scripts call to report sensor
-values. It manually validates, in order: `value` present, sensor `active` and matches `sensorId`, device
-`active`+`code`+`id` all match, and the device is actually linked to that sensor via the pivot — aborting
+`GET /point/push/{deviceId}/{sensorId}?value=X` with the device code in the `X-Device-Code` header
+(`PointController::push`, route named `point.push`) is the only unauthenticated write path — this is the
+endpoint Shelly devices/scripts call to report sensor values. The legacy form
+`GET /point/push/{code}/{deviceId}/{sensorId}?value=X` (route `point.push.legacy`, code in the URL) is still
+accepted while devices are being migrated and logs a notice per use; if both are sent, the header wins.
+It manually validates, in order: code present, `value` present, sensor `active` and matches `sensorId`,
+device `active`+`code`+`id` all match, and the device is actually linked to that sensor via the pivot — aborting
 401 on any mismatch. There's no route model binding or form request here by design since the caller is an
 external device, not an authenticated browser session.
 

@@ -8,6 +8,7 @@ use App\Models\Sensor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class PointController extends Controller
@@ -67,9 +68,39 @@ class PointController extends Controller
         return response()->json($device->sensors);
     }
 
-    public function push(Request $request, string $code, int $deviceId, int $sensorId): void
+    /**
+     * Store a reading pushed by a device, with the device code in the
+     * X-Device-Code header:
+     *   /point/push/{deviceId}/{sensorId}?value=10.4
+     */
+    public function push(Request $request, int $deviceId, int $sensorId): void
     {
-        // /point/push/{code}/{deviceId}/{sensorId}?value=10.4
+        $this->store($request, $deviceId, $sensorId, $request->header('X-Device-Code'));
+    }
+
+    /**
+     * Legacy form with the device code in the URL, still accepted while the
+     * devices are being migrated to the header:
+     *   /point/push/{code}/{deviceId}/{sensorId}?value=10.4
+     *
+     * A code sent in the header wins over the one in the URL.
+     */
+    public function pushLegacy(Request $request, string $code, int $deviceId, int $sensorId): void
+    {
+        $headerCode = $request->header('X-Device-Code');
+
+        $this->store($request, $deviceId, $sensorId, $headerCode, $code);
+    }
+
+    private function store(Request $request, int $deviceId, int $sensorId, mixed $headerCode, ?string $urlCode = null): void
+    {
+        $headerCode = is_string($headerCode) && $headerCode !== '' ? $headerCode : null;
+        $code = $headerCode ?? $urlCode;
+
+        if ($code === null || $code === '') {
+            abort(401);
+        }
+
         $sensorValue = $request->query('value', null);
 
         if (is_null($sensorValue)) {
@@ -88,6 +119,10 @@ class PointController extends Controller
 
         if (! $device->sensors()->where('sensors.id', $sensorId)->exists()) {
             abort(401);
+        }
+
+        if ($headerCode === null) {
+            Log::notice('Device pushed using the legacy URL code', ['device_id' => $device->id]);
         }
 
         $dataPoint = new Point;
