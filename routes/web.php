@@ -23,7 +23,9 @@ Route::get('/', function () {
     return redirect('/dashboard');
 });
 
-Route::get('/point/push/{code}/{deviceId}/{sensorId}', [PointController::class, 'push'])->name('point.push');
+Route::get('/point/push/{deviceId}/{sensorId}', [PointController::class, 'push'])->name('point.push');
+// Legacy: device code in the URL. Remove once every device sends the X-Device-Code header.
+Route::get('/point/push/{code}/{deviceId}/{sensorId}', [PointController::class, 'pushLegacy'])->name('point.push.legacy');
 
 Route::middleware('auth')->group(function () {
     Route::get('/users/list', [UserController::class, 'list']);

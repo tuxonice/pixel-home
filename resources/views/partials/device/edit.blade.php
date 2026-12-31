@@ -72,6 +72,7 @@
             <div class="card">
                 <div class="card-header">
                     <h3 class="card-title">Sensors</h3>
+                    <div class="card-tools text-secondary">Send the device code in the <code>X-Device-Code</code> header</div>
                 </div>
                 <!-- /.card-header -->
                 <form role="form" method="POST" action="{{ route('device.delete.sensor', ['device' => $device->id]) }}">
@@ -99,7 +100,7 @@
                                 <td>{{ $sensor->name }}</td>
                                 <td>{{ $sensor->unit }} ({{ $sensor->unit_symbol }})</td>
                                 <td><i class="fas fa-{{ $sensor->active ? 'check text-success': 'times text-danger' }}"></i></td>
-                                <td class="text-secondary">{{ route('point.push', ['code' => $device->code, 'deviceId' => $device->id, 'sensorId' => $sensor->id]) }}?value=</td>
+                                <td class="text-secondary">{{ route('point.push', ['deviceId' => $device->id, 'sensorId' => $sensor->id]) }}?value=</td>
                                 <td><button type="submit" name="sensor_id" value="{{ $sensor->id }}" class="btn btn-danger">Remove Sensor</button></td>
                             </tr>
                         @endforeach
