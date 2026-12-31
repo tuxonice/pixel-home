@@ -6,6 +6,7 @@ use App\Models\Device;
 use App\Models\Sensor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class DeviceController extends Controller
@@ -25,7 +26,7 @@ class DeviceController extends Controller
      */
     public function create(): View
     {
-        $code = rand(1000, 9999);
+        $code = Str::random(32);
         $sensors = Sensor::where('active', 1)->get();
 
         return View('partials.device.create', ['code' => $code, 'sensors' => $sensors]);
