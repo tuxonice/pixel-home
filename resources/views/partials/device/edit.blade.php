@@ -52,6 +52,10 @@
                     </select>
                   </div>
                   <div class="form-group">
+                    <label for="sensor_name">Name for the new sensor (optional)</label>
+                    <input type="text" class="form-control" name="sensor_name" id="sensor_name" maxlength="64" placeholder="e.g. Shunt voltage">
+                  </div>
+                  <div class="form-group">
                     <input type="checkbox" name="active" id="active" value="1" {{ $device->active ? 'checked="checked"' : '' }}/>
                     <label>Active</label>
                   </div>
@@ -86,6 +90,7 @@
                         <thead>
                         <tr>
                             <th style="width: 10px">#</th>
+                            <th>Type</th>
                             <th>Name</th>
                             <th>Unit</th>
                             <th>Active</th>
@@ -95,13 +100,15 @@
                         </thead>
                         <tbody>
                         @foreach($device->sensors()->get() as $sensor)
+                            @php($key = \App\Support\Channel::key($sensor->id, $sensor->pivot->channel))
                             <tr>
                                 <th scope="row">{{ $sensor->id }}</th>
                                 <td>{{ $sensor->name }}</td>
+                                <td><input type="text" class="form-control" form="rename-sensors" name="names[{{ $key }}]" value="{{ $sensor->pivot->name }}" maxlength="64" placeholder="{{ \App\Support\Channel::label($sensor->name, $sensor->pivot->channel) }}"></td>
                                 <td>{{ $sensor->unit }} ({{ $sensor->unit_symbol }})</td>
                                 <td><i class="fas fa-{{ $sensor->active ? 'check text-success': 'times text-danger' }}"></i></td>
-                                <td class="text-secondary">{{ route('point.push', ['deviceId' => $device->id, 'sensorId' => $sensor->id]) }}?value=</td>
-                                <td><button type="submit" name="sensor_id" value="{{ $sensor->id }}" class="btn btn-danger">Remove Sensor</button></td>
+                                <td class="text-secondary">{{ route('point.push', ['deviceId' => $device->id, 'sensorId' => $sensor->id]) }}?{{ $sensor->pivot->channel > 1 ? 'channel='.$sensor->pivot->channel.'&' : '' }}value=</td>
+                                <td><button type="submit" name="channel" value="{{ $key }}" class="btn btn-danger">Remove Sensor</button></td>
                             </tr>
                         @endforeach
                         </tbody>
@@ -109,7 +116,15 @@
                     @endif
                 </div>
                 <div class="card-footer">
+                    @if($device->sensors()->count() > 0)
+                    <button type="submit" form="rename-sensors" class="btn btn-primary">Save names</button>
+                    @endif
                 </div>
+                </form>
+                {{-- Separate form, so that Enter in a name field never presses a Remove button. --}}
+                <form id="rename-sensors" method="POST" action="{{ route('device.rename.sensors', ['device' => $device->id]) }}">
+                    @csrf
+                    @method('PATCH')
                 </form>
                 <!-- /.card-body -->
             </div>

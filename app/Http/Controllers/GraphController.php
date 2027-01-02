@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Device;
 use App\Models\Point;
 use App\Models\Sensor;
+use App\Support\Channel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,8 @@ class GraphController extends Controller
     public function show(Request $request): View
     {
         $selectedDeviceId = $request->query('device-id', null);
-        $selectedSensorId = $request->query('sensor-id', null);
+        $selectedSensorKey = $request->query('sensor-id', null);
+        [$selectedSensorId, $selectedChannel] = Channel::parse($selectedSensorKey);
         $startDate = $request->query('start-date', date('Y-m-d H:i',
             mktime(0, 0, 0, date('m'), date('d') - 3, date('Y'))));
         $endDate = $request->query('end-date', date('Y-m-d H:i',
@@ -30,7 +32,7 @@ class GraphController extends Controller
         }
 
         if ($selectedSensorId) {
-            $selectedSensor = Sensor::find((int) $selectedSensorId);
+            $selectedSensor = Sensor::find($selectedSensorId);
         } else {
             $selectedSensor = null;
         }
@@ -43,6 +45,7 @@ class GraphController extends Controller
 
         if ($selectedSensorId) {
             $constraints[] = ['sensor_id', $selectedSensorId];
+            $constraints[] = ['channel', $selectedChannel];
         }
 
         if ($startDate) {
@@ -58,6 +61,7 @@ class GraphController extends Controller
         $minValue = null;
         $maxValue = null;
         $chartType = 'LineSeries';
+        $channelLabel = null;
         if ($selectedDeviceId && $selectedSensorId) {
             $pointQuery = Point::where($constraints);
 
@@ -68,13 +72,20 @@ class GraphController extends Controller
 
             $points = $pointQuery->orderBy('added_on', 'asc')->get();
 
-            $chartType = DB::table('device_sensor')
+            $link = DB::table('device_sensor')
                 ->where(
                     [
                         ['device_id', $selectedDeviceId],
                         ['sensor_id', $selectedSensorId],
+                        ['channel', $selectedChannel],
                     ]
-                )->first()->chart_type;
+                )->first();
+
+            $chartType = $link->chart_type ?? $chartType;
+
+            if ($selectedSensor) {
+                $channelLabel = Channel::label($selectedSensor->name, $selectedChannel, $link?->name);
+            }
         }
 
         $user = Auth::user();
@@ -91,7 +102,8 @@ class GraphController extends Controller
             'selectedDeviceId' => $selectedDeviceId,
             'selectedDevice' => $selectedDevice,
             'selectedSensor' => $selectedSensor,
-            'selectedSensorId' => $selectedSensorId,
+            'selectedSensorKey' => $selectedSensorKey,
+            'channelLabel' => $channelLabel,
             'startDate' => $startDate,
             'endDate' => $endDate,
             'devices' => $devices,

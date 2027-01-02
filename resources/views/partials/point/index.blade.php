@@ -53,11 +53,8 @@
                         <option value=""> --Select-- </option>
                         @if($selectedDevice) {
                           @foreach($selectedDevice->sensors as $sensor)
-                            @if($selectedSensorId == $sensor->id)
-                            <option value="{{ $sensor->id }}" selected="selected"> {{ $sensor->name }} </option>
-                            @else
-                            <option value="{{ $sensor->id }}"> {{ $sensor->name }} </option>
-                            @endif
+                            @php($key = \App\Support\Channel::key($sensor->id, $sensor->pivot->channel))
+                            <option value="{{ $key }}" @selected($selectedSensorKey === $key)> {{ \App\Support\Channel::label($sensor->name, $sensor->pivot->channel, $sensor->pivot->name) }} </option>
                           @endforeach
                         @endif
                     </select>
@@ -88,7 +85,7 @@
                 <div class="card-header">
                     <h3 class="card-title">Data Points</h3>
                     <div class="card-tools">
-                        {{ $dataPoints->appends(['device' => $selectedDeviceId, 'sensor' => $selectedSensorId])->links('pagination.bootstrap-4') }}
+                        {{ $dataPoints->appends(['device' => $selectedDeviceId, 'sensor' => $selectedSensorKey])->links('pagination.bootstrap-4') }}
                     </div>
                 </div>
                 <!-- /.card-header -->
@@ -110,7 +107,7 @@
                                 <th scope="row">{{ $dataPoint->id }}</th>
                                 <td>{{ $dataPoint->device()->first()->name }}</td>
                                 <td>{{ $dataPoint->device()->first()->location }}</td>
-                                <td>{{ $dataPoint->sensor()->first()->name }}</td>
+                                <td>{{ \App\Support\Channel::label($dataPoint->sensor()->first()->name, $dataPoint->channel, $channelNames->get($dataPoint->device_id.':'.$dataPoint->sensor_id.':'.$dataPoint->channel)) }}</td>
                                 <td>{{ $dataPoint->value }} {{ $dataPoint->sensor()->first()->unit_symbol }}</td>
                                 <td>{{ $dataPoint->added_on->setTimezone($userTimeZone) }}</td>
                             </tr>

@@ -65,6 +65,8 @@ Four Eloquent models capture the whole domain (`app/Models`):
 - The **`device_sensor` pivot** table is not just a join table — it also carries a `chart_type` column
   (default `LineSeries`) that determines how a given device+sensor pairing is rendered in `GraphController`.
   When attaching a sensor to a device, be aware the pivot row may need `chart_type` considered too.
+  The pivot also has `channel` (default 1) and an optional `name`, so a device can have the same sensor type
+  more than once; `points.channel` says which one a reading belongs to (see `App\Support\Channel`).
 
 ### Ingestion flow (unauthenticated)
 `GET /point/push/{deviceId}/{sensorId}?value=X` with the device code in the `X-Device-Code` header

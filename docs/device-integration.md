@@ -8,6 +8,22 @@ Devices report readings by calling one unauthenticated endpoint.
 2. Create a **device**. Its **Code** is the secret that authorizes pushes: use a long random value.
 3. Open the device and attach the sensors it reports. The edit page then shows the push URL of every sensor.
 
+## Several readings of the same type
+
+A sensor is a type of measurement, and one device can have it more than once: an INA219, for example, reports a
+bus voltage and a shunt voltage. Attach the type again on the device's edit page and give each one a name. The
+first is channel `1`, the next `2`, and the edit page shows the push URL of each:
+
+```sh
+curl -H "X-Device-Code: 9f3c1a7e" "https://pixel.example.com/point/push/12/3?channel=2&value=1.25"
+```
+
+Values are stored with two decimals, so report small readings in a smaller unit (shunt voltage in mV, with its
+own sensor type).
+
+Removing a channel keeps its readings, and the next sensor of that type added to the device reuses the number
+and shows them again.
+
 ## The push endpoint
 
 ```
@@ -21,6 +37,7 @@ X-Device-Code: {code}
 | `deviceId` | The device id |
 | `sensorId` | The sensor id |
 | `value` | The reading, a number (query string) |
+| `channel` | Optional (query string), default `1`. Needed when a device has the same sensor type more than once |
 
 Example:
 
