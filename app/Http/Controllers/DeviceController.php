@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Device;
 use App\Models\Sensor;
+use App\Support\Channel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -63,12 +64,14 @@ class DeviceController extends Controller
      */
     public function update(Request $request, Device $device): RedirectResponse
     {
+        $request->validate(['sensor_name' => 'nullable|string|max:64']);
+
         $device->name = $request->name;
         $device->location = $request->location;
         $device->code = $request->code;
         $device->active = $request->has('active') ? 1 : 0;
         if ((int) $request->sensor_id) {
-            $device->sensors()->attach((int) $request->sensor_id);
+            $this->addChannel($device, (int) $request->sensor_id, $request->input('sensor_name'));
         }
 
         $device->update();
@@ -81,9 +84,48 @@ class DeviceController extends Controller
      */
     public function deleteSensor(Request $request, Device $device): RedirectResponse
     {
-        $device->sensors()->detach($request->sensor_id);
+        [$sensorId, $channel] = Channel::parse($request->input('channel'));
+
+        // detach() without an id would remove every sensor of the device.
+        if ($sensorId) {
+            $device->sensors()->wherePivot('channel', $channel)->detach($sensorId);
+        }
 
         return redirect()->route('device.edit', ['device' => $device]);
+    }
+
+    /**
+     * Rename the channels of a device.
+     */
+    public function renameSensors(Request $request, Device $device): RedirectResponse
+    {
+        $request->validate([
+            'names' => 'array',
+            'names.*' => 'nullable|string|max:64',
+        ]);
+
+        foreach ($request->input('names', []) as $key => $name) {
+            [$sensorId, $channel] = Channel::parse($key);
+
+            $device->sensors()->wherePivot('channel', $channel)->updateExistingPivot($sensorId, ['name' => $name]);
+        }
+
+        return redirect()->route('device.edit', ['device' => $device]);
+    }
+
+    /**
+     * Link a sensor type to the device on the lowest channel it does not use yet.
+     */
+    private function addChannel(Device $device, int $sensorId, ?string $name): void
+    {
+        $used = $device->sensors()->where('sensors.id', $sensorId)->get()->pluck('pivot.channel');
+
+        $channel = 1;
+        while ($used->contains($channel)) {
+            $channel++;
+        }
+
+        $device->sensors()->attach($sensorId, ['channel' => $channel, 'name' => $name]);
     }
 
     /**

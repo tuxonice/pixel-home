@@ -16,7 +16,10 @@ class Device extends Model
 
     public function sensors(): BelongsToMany
     {
-        return $this->belongsToMany(Sensor::class)->orderBy('name');
+        return $this->belongsToMany(Sensor::class)
+            ->withPivot('channel', 'name', 'chart_type')
+            ->orderBy('sensors.name')
+            ->orderByPivot('channel');
     }
 
     public function points(): HasMany

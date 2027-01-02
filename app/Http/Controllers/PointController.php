@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Device;
 use App\Models\Point;
 use App\Models\Sensor;
+use App\Support\Channel;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
@@ -25,7 +27,8 @@ class PointController extends Controller
     public function index(Request $request): View
     {
         $selectedDeviceId = $request->input('device', null);
-        $selectedSensorId = $request->input('sensor', null);
+        $selectedSensorKey = $request->input('sensor', null);
+        [$selectedSensorId, $selectedChannel] = Channel::parse($selectedSensorKey);
 
         $devices = Device::where('active', 1)->orderBy('name', 'ASC')->get();
 
@@ -37,6 +40,7 @@ class PointController extends Controller
 
         if ($selectedSensorId) {
             $constraints[] = ['sensor_id', $selectedSensorId];
+            $constraints[] = ['channel', $selectedChannel];
         }
 
         if ($selectedDeviceId) {
@@ -49,8 +53,13 @@ class PointController extends Controller
 
         $graphUrl = null;
         if ($selectedSensorId && $selectedDeviceId) {
-            $graphUrl = route('graph.show', ['device-id' => $selectedDeviceId, 'sensor-id' => $selectedSensorId]);
+            $graphUrl = route('graph.show', ['device-id' => $selectedDeviceId, 'sensor-id' => $selectedSensorKey]);
         }
+
+        $channelNames = DB::table('device_sensor')
+            ->whereIn('device_id', $dataPoints->pluck('device_id')->unique())
+            ->get()
+            ->mapWithKeys(fn (object $link): array => [$link->device_id.':'.$link->sensor_id.':'.$link->channel => $link->name]);
 
         $user = Auth::user();
 
@@ -58,7 +67,8 @@ class PointController extends Controller
             'dataPoints' => $dataPoints,
             'devices' => $devices,
             'selectedDevice' => $selectedDevice,
-            'selectedSensorId' => $selectedSensorId,
+            'selectedSensorKey' => $selectedSensorKey,
+            'channelNames' => $channelNames,
             'selectedDeviceId' => $selectedDeviceId,
             'graphUrl' => $graphUrl,
             'userTimeZone' => $user->timezone,
@@ -71,13 +81,18 @@ class PointController extends Controller
         $deviceId = $request->query('device-id', null);
         $device = Device::where('id', $deviceId)->first();
 
-        return response()->json($device->sensors);
+        return response()->json($device->sensors->map(fn (Sensor $sensor): array => [
+            'id' => Channel::key($sensor->id, $sensor->pivot->channel),
+            'name' => Channel::label($sensor->name, $sensor->pivot->channel, $sensor->pivot->name),
+        ]));
     }
 
     /**
      * Store a reading pushed by a device, with the device code in the
      * X-Device-Code header:
      *   /point/push/{deviceId}/{sensorId}?value=10.4
+     *
+     * Add &channel=2 (and so on) when the device has that sensor type more than once.
      */
     public function push(Request $request, int $deviceId, int $sensorId): void
     {
@@ -113,6 +128,12 @@ class PointController extends Controller
             abort(401);
         }
 
+        $channel = $request->query('channel', '1');
+
+        if (! is_string($channel) || ! ctype_digit($channel)) {
+            abort(401);
+        }
+
         $sensor = Sensor::where([['active', 1], ['id', (int) $sensorId]])->first();
         if (! $sensor) {
             abort(401);
@@ -130,7 +151,7 @@ class PointController extends Controller
             abort(401);
         }
 
-        if (! $device->sensors()->where('sensors.id', $sensorId)->exists()) {
+        if (! $device->sensors()->where('sensors.id', $sensorId)->wherePivot('channel', (int) $channel)->exists()) {
             abort(401);
         }
 
@@ -144,6 +165,7 @@ class PointController extends Controller
         $dataPoint = new Point;
         $dataPoint->sensor_id = $sensor->id;
         $dataPoint->device_id = $device->id;
+        $dataPoint->channel = (int) $channel;
         $dataPoint->value = $sensorValue;
         $dataPoint->added_on = date('Y-m-d H:i:s');
         $dataPoint->save();

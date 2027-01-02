@@ -39,6 +39,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/device/{device}', [DeviceController::class, 'update'])->name('device.update');
     Route::delete('/device/{device}', [DeviceController::class, 'destroy'])->name('device.delete');
     Route::patch('/device/{device}/sensor/delete', [DeviceController::class, 'deleteSensor'])->name('device.delete.sensor');
+    Route::patch('/device/{device}/sensor/names', [DeviceController::class, 'renameSensors'])->name('device.rename.sensors');
 
     Route::get('/sensor/list', [SensorController::class, 'index'])->name('sensor.list');
     Route::get('/sensor/create', [SensorController::class, 'create'])->name('sensor.new');

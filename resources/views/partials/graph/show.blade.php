@@ -50,11 +50,8 @@
                         <option value=""> Select a sensor </option>
                         @if($selectedDevice) {
                           @foreach($selectedDevice->sensors as $sensor)
-                            @if($selectedSensorId == $sensor->id)
-                            <option value="{{ $sensor->id }}" selected="selected"> {{ $sensor->name }} </option>
-                            @else
-                            <option value="{{ $sensor->id }}"> {{ $sensor->name }} </option>
-                            @endif
+                            @php($key = \App\Support\Channel::key($sensor->id, $sensor->pivot->channel))
+                            <option value="{{ $key }}" @selected($selectedSensorKey === $key)> {{ \App\Support\Channel::label($sensor->name, $sensor->pivot->channel, $sensor->pivot->name) }} </option>
                           @endforeach
                         @endif
                     </select>
@@ -146,7 +143,7 @@
                       @if($selectedDevice && $selectedSensor)
                         <div class="box-header with-border">
                             <h3 class="box-title">
-                              {{ $selectedDevice->name }}
+                              {{ $selectedDevice->name }} &ndash; {{ $channelLabel }}
                             </h3>
                         </div>
                         <div class="box-body">
