@@ -55,7 +55,7 @@ Don't run `db:seed` in production: it creates a user with a known password.
 
 ## Checklist
 
-- HTTPS in front of the app: device codes travel in the push URL.
+- HTTPS in front of the app: device codes are sent with every push.
 - `APP_DEBUG=false`, a unique `APP_KEY`, and a real database password.
 - Registration (and password reset) is closed unless `REGISTRATION_ENABLED=true`: keep it off once your users
   exist, and decide whether to turn on [access restriction](configuration.md#access-restriction).

@@ -8,7 +8,7 @@ the ones that matter for Pixel Home are below.
 
 | Variable | Example | Notes |
 |---|---|---|
-| `APP_URL` | `https://pixel.example.com` | Public URL; used when generating links such as the push URLs |
+| `APP_URL` | `https://pixel.example.com` | Public URL; used for the links in password-reset emails |
 | `APP_KEY` | | Generate with `artisan key:generate` |
 | `APP_ENV`, `APP_DEBUG` | `production`, `false` | Never run production with `APP_DEBUG=true` |
 | `DB_CONNECTION` | `mysql` | MySQL in development and production, `sqlite` in CI |
