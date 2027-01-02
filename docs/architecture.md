@@ -28,7 +28,8 @@ Defined in `routes/web.php`; the authentication routes (Laravel Breeze) are in `
 
 | Route | Controller | Auth | Description |
 |---|---|---|---|
-| `GET /point/push/{code}/{deviceId}/{sensorId}?value=X` | `PointController@push` | none | Receives a reading from a device, see [Device integration](device-integration.md) |
+| `GET /point/push/{deviceId}/{sensorId}?value=X` | `PointController@push` | none | Receives a reading from a device, see [Device integration](device-integration.md) |
+| `GET /point/push/{code}/{deviceId}/{sensorId}?value=X` | `PointController@pushLegacy` | none | Deprecated code-in-URL form, see [migration](device-integration.md#migrating-from-the-code-in-url-form) |
 | `GET /dashboard` | `DashboardController` | yes | Landing page after login (`/` redirects here) |
 | `GET /graph/show` | `GraphController@show` | yes | Graph for a device, sensor and date range |
 | `/device/...` | `DeviceController` | yes | List, create, edit, delete devices and detach sensors |
@@ -48,7 +49,7 @@ password-reset routes (`/forgot-password`, `/reset-password/...`) return a 404 t
 1. Every request goes through the global middleware in `app/Http/Kernel.php`. `RestrictAccessByLocation` runs
    right after the maintenance-mode check and returns a 404 for visitors that are not allowed (when enabled).
 2. Browser routes use the `web` middleware group (sessions, CSRF) and, behind login, the `auth` middleware.
-3. The push endpoint has no session or user: the device code in the URL is the credential.
+3. The push endpoint has no session or user: the device code in the `X-Device-Code` header is the credential.
 
 ## Graph page
 

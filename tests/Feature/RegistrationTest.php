@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -66,5 +68,23 @@ class RegistrationTest extends TestCase
 
         $this->assertAuthenticated();
         $this->assertSame(1, User::where('email', 'new@example.com')->count());
+    }
+
+    public function test_password_reset_link_uses_app_url_not_the_host_header(): void
+    {
+        config(['auth.registration_enabled' => true, 'app.url' => 'https://pixel.example.com/']);
+        Notification::fake();
+        $user = User::factory()->create();
+
+        $this->post('http://evil.example/forgot-password', ['email' => $user->email]);
+
+        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user) {
+            $this->assertSame(
+                'https://pixel.example.com/reset-password/'.$notification->token.'?email='.urlencode($user->email),
+                $notification->toMail($user)->actionUrl
+            );
+
+            return true;
+        });
     }
 }
